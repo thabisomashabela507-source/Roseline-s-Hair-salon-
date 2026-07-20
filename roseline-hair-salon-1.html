@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Roseline's Hair Salon — Glamour Unleashed</title>
+<meta name="description" content="Roseline's Hair Salon — premium hair styling for girls. Braiding, color, weaves, treatments. Book your appointment today.">
+<meta property="og:title" content="Roseline's Hair Salon — Glamour Unleashed">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23150810'/><text x='50%25' y='58%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia' font-size='18' fill='%23E91E63'>R</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=Jost:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#150810;
+  --dark:#1a0f15;
+  --panel:#241520;
+  --mid:#2d1a25;
+  --pink:#E91E63;
+  --lpink:#FF69B4;
+  --purple:#9C27B0;
+  --lpurple:#CE93D8;
+  --slate:#B39DDB;
+  --white:#F8FAFF;
+  --cream:#FFF0F5;
+  --fog:#9C8BA8;
+  --mist:#D1B3D9;
+  --line:rgba(233,30,99,0.10);
+  --line2:rgba(248,250,255,0.06);
+}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{background:var(--ink);color:var(--white);font-family:'Jost',sans-serif;font-weight:200;cursor:none;overflow-x:hidden;}
+
+/* ─── CURSOR ─── */
+.c-dot{position:fixed;width:5px;height:5px;background:var(--pink);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s;}
+.c-ring{position:fixed;width:28px;height:28px;border:1px solid rgba(233,30,99,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .25s,height .25s;}
+
+/* ─── SPARK CANVAS ─── */
+#sparkCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.60;}
+
+/* ─── LOADER ─── */
+#loader{
+  position:fixed;inset:0;background:var(--ink);z-index:8000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+  animation:loaderOut 0.8s 3.8s ease forwards;
+}
+@keyframes loaderOut{to{opacity:0;pointer-events:none;}}
+.loader-s{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(5rem,16vw,11rem);
+  font-weight:700;font-style:italic;
+  color:transparent;
+  background:linear-gradient(135deg,var(--white),var(--pink),var(--lpurple));
+  -webkit-background-clip:text;background-clip:text;
+  opacity:0;
+  animation:sReveal 1.2s .3s cubic-bezier(.22,1,.36,1) forwards;
+  line-height:1;
+  filter:drop-shadow(0 0 40px rgba(233,30,99,0.35));
+}
+@keyframes sReveal{0%{opacity:0;transform:scale(1.3);filter:blur(20px)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+.loader-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1rem,2.8vw,1.7rem);
+  letter-spacing:.65em;font-weight:300;
+  color:var(--slate);text-transform:uppercase;
+  opacity:0;animation:fadeUp .8s 1.5s ease forwards;
+}
+.loader-tag{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem;letter-spacing:.3em;
+  color:rgba(233,30,99,0.5);text-transform:uppercase;
+  opacity:0;animation:fadeUp .8s 1.9s ease forwards;
+}
+.loader-bar-wrap{width:180px;height:1px;background:rgba(255,255,255,.04);overflow:hidden;opacity:0;animation:fadeIn .5s 2.2s ease forwards;}
+.loader-bar{height:100%;width:0;background:linear-gradient(90deg,var(--slate),var(--pink),var(--lpurple));animation:barFill 1.2s 2.3s ease forwards;}
+@keyframes barFill{to{width:100%;}}
+.loader-pct{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.3em;color:var(--slate);opacity:0;animation:fadeIn .5s 2.2s ease forwards;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.6rem 5vw;z-index:500;
+  background:linear-gradient(180deg,rgba(21,8,16,0.96) 0%,transparent 100%);
+  backdrop-filter:blur(10px);
+}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;}
+.nav-logo em{color:var(--pink);font-style:italic;}
+.nav-links{display:flex;gap:3rem;align-items:center;list-style:none;}
+.nav-links a{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--slate);text-decoration:none;transition:color .3s;}
+.nav-links a:hover{color:var(--lpurple);}
+.nav-book{padding:.65rem 1.8rem;border:1px solid rgba(233,30,99,0.35);color:var(--lpink);font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;transition:background .3s,border-color .3s;cursor:none;}
+.nav-book:hover{background:rgba(233,30,99,0.08);border-color:var(--pink);}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px;}
+.hamburger span{display:block;width:20px;height:1px;background:var(--lpink);transition:all .3s;}
+.hamburger.open span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+.mobile-menu{display:none;position:fixed;inset:0;background:var(--ink);z-index:499;padding:100px 40px 48px;flex-direction:column;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;letter-spacing:.06em;padding:16px 0;border-bottom:1px solid var(--line);color:var(--slate);transition:color .2s;}
+.mobile-menu a:hover{color:var(--lpurple);}
+.mobile-menu .m-book{margin-top:28px;background:var(--pink);color:var(--ink);text-align:center;padding:18px;font-family:'JetBrains Mono',monospace;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;border:none;border-bottom:none;}
+
+/* ─── HERO ─── */
+.hero{height:100vh;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 5vw 8vh;}
+.hero::before,.hero::after{content:'';position:absolute;left:0;right:0;height:11vh;background:var(--ink);z-index:10;}
+.hero::before{top:0;}
+.hero::after{bottom:0;}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 55% 70% at 78% 45%,rgba(233,30,99,0.08) 0%,transparent 60%),
+    radial-gradient(ellipse 35% 50% at 15% 70%,rgba(179,157,219,0.06) 0%,transparent 55%),
+    radial-gradient(ellipse 25% 35% at 50% 15%,rgba(206,147,216,0.04) 0%,transparent 50%),
+    linear-gradient(135deg,#150810 0%,#1f1218 55%,#150810 100%);
+}
+.hero-visual{position:absolute;right:0;top:0;bottom:0;width:54%;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.hero-visual::after{content:'';position:absolute;left:0;top:0;bottom:0;width:52%;background:linear-gradient(90deg,var(--ink),transparent);z-index:2;}
+/* Grid lines — editorial feel */
+.grid-line{position:absolute;background:rgba(233,30,99,0.04);}
+.gl1{top:0;bottom:0;left:25%;width:1px;}
+.gl2{top:0;bottom:0;left:50%;width:1px;}
+.gl3{top:0;bottom:0;left:75%;width:1px;}
+.gl4{left:0;right:0;top:33%;height:1px;}
+.gl5{left:0;right:0;top:66%;height:1px;}
+/* Rings */
+.h-ring1{position:absolute;width:40vw;height:40vw;max-width:520px;max-height:520px;border-radius:50%;border:1px solid rgba(233,30,99,0.07);top:50%;left:58%;transform:translate(-50%,-50%);animation:spin 50s linear infinite;}
+.h-ring2{position:absolute;width:28vw;height:28vw;max-width:360px;max-height:360px;border-radius:50%;border:1px solid rgba(179,157,219,0.05);top:50%;left:58%;transform:translate(-50%,-50%);animation:spin 35s linear infinite reverse;}
+.h-ring3{position:absolute;width:16vw;height:16vw;max-width:220px;max-height:220px;border-radius:50%;border:1px solid rgba(206,147,216,0.1);top:50%;left:58%;transform:translate(-50%,-50%);animation:spin 22s linear infinite;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+/* Cross markers */
+.cross{position:absolute;width:14px;height:14px;}
+.cross::before,.cross::after{content:'';position:absolute;background:rgba(233,30,99,0.25);}
+.cross::before{width:1px;height:100%;left:50%;top:0;}
+.cross::after{height:1px;width:100%;top:50%;left:0;}
+.cr1{top:22%;left:28%;}
+.cr2{top:68%;left:52%;}
+.cr3{top:40%;left:74%;}
+/* Gallery Visual - Hair Salon Emojis & Graphics */
+.gallery-visual{
+  font-size:clamp(1.8rem,6vw,3.5rem);
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1.5rem;
+  animation:float 4s ease-in-out infinite;
+  z-index:3;
+  filter:drop-shadow(0 0 30px rgba(233,30,99,0.3));
+}
+.gallery-visual span{animation:sway 3s ease-in-out infinite;display:inline-block;}
+.gallery-visual span:nth-child(1){animation-delay:0s;}
+.gallery-visual span:nth-child(2){animation-delay:.5s;font-size:clamp(1.5rem,5vw,3rem);}
+.gallery-visual span:nth-child(3){animation-delay:1s;}
+.gallery-visual span:nth-child(4){animation-delay:1.5s;font-size:clamp(1.6rem,5.5vw,3.2rem);}
+.gallery-visual span:nth-child(5){animation-delay:2s;}
+@keyframes float{0%,100%{transform:translateY(0px)}50%{transform:translateY(-20px)}}
+@keyframes sway{0%,100%{transform:rotateZ(-2deg)}50%{transform:rotateZ(2deg)}}
+/* Bg letter */
+.hero-letter-bg{position:absolute;right:1%;bottom:3%;font-family:'Cormorant Garamond',serif;font-size:clamp(12rem,24vw,24rem);color:rgba(233,30,99,0.018);line-height:1;font-weight:700;font-style:italic;user-select:none;z-index:1;opacity:0;animation:fadeIn 2s 4.2s ease forwards;}
+
+/* Hero text */
+.hero-content{position:relative;z-index:20;max-width:680px;}
+.hero-tag{display:flex;align-items:center;gap:1rem;margin-bottom:1.6rem;opacity:0;animation:fadeUp .7s 3.8s ease forwards;}
+.hero-tag-line{width:36px;height:1px;background:var(--pink);}
+.hero-tag span{font-family:'JetBrains Mono',monospace;font-size:.64rem;letter-spacing:.32em;text-transform:uppercase;color:var(--pink);}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,8.5vw,7.5rem);line-height:.9;font-weight:300;margin-bottom:1.4rem;opacity:0;animation:wipeReveal .95s 4s ease forwards;overflow:hidden;}
+@keyframes wipeReveal{0%{opacity:0;clip-path:inset(0 100% 0 0);}100%{opacity:1;clip-path:inset(0 0% 0 0);}}
+.hero-title em{font-style:italic;color:var(--pink);}
+.hero-title .slate{color:var(--mist);}
+.hero-desc{font-family:'Jost',sans-serif;font-size:clamp(.95rem,1.5vw,1.1rem);line-height:1.6;color:var(--mist);max-width:520px;margin-bottom:2.4rem;opacity:0;animation:fadeUp .8s 4.5s ease forwards;}
+.hero-action{display:flex;align-items:center;gap:1.2rem;opacity:0;animation:fadeUp .8s 5s ease forwards;}
+.btn-play{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;border:1px solid rgba(233,30,99,0.35);background:transparent;color:var(--pink);text-decoration:none;transition:background .3s,border-color .3s;font-size:.75rem;cursor:none;}
+.btn-play:hover{background:rgba(233,30,99,0.08);border-color:var(--pink);}
+.btn-scroll{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--slate);text-decoration:none;transition:color .3s;}
+.btn-scroll:hover{color:var(--lpurple);}
+
+/* ─── STYLES SECTION ─── */
+section{position:relative;z-index:20;}
+.wrap{max-width:1400px;margin:0 auto;padding:0 5vw;}
+
+.s-label{display:flex;align-items:center;gap:.8rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--pink);margin-bottom:1.2rem;}
+.s-label::before{content:'';display:block;width:32px;height:1px;background:var(--pink);}
+
+#styles{padding:6rem 0;}
+#styles h2{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.1;margin-bottom:2rem;font-weight:300;}
+#styles h2 em{color:var(--lpurple);font-style:italic;}
+
+.styles-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2rem;margin-bottom:3rem;
+}
+.style-card{
+  background:linear-gradient(135deg,rgba(233,30,99,0.08) 0%,rgba(156,39,176,0.05) 100%);
+  border:1px solid rgba(233,30,99,0.15);border-radius:12px;
+  padding:2rem;transition:all .3s;cursor:pointer;
+  opacity:0;animation:fadeUp .6s ease forwards;
+}
+.style-card:nth-child(1){animation-delay:0.2s;}
+.style-card:nth-child(2){animation-delay:0.4s;}
+.style-card:nth-child(3){animation-delay:0.6s;}
+.style-card:nth-child(4){animation-delay:0.8s;}
+.style-card:nth-child(5){animation-delay:1s;}
+.style-card:nth-child(6){animation-delay:1.2s;}
+.style-card:hover{
+  background:linear-gradient(135deg,rgba(233,30,99,0.15) 0%,rgba(156,39,176,0.12) 100%);
+  border-color:var(--pink);
+  transform:translateY(-8px);
+}
+.style-emoji{font-size:2rem;margin-bottom:1rem;display:block;}
+.style-card h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:.8rem;font-weight:400;color:var(--white);}
+.style-card p{font-size:.95rem;line-height:1.6;color:var(--slate);margin-bottom:1.2rem;}
+.style-price{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--lpink);}
+
+/* ─── GALLERY SECTION ─── */
+#gallery{padding:6rem 0;background:linear-gradient(180deg,rgba(233,30,99,0.02) 0%,transparent 100%);}
+#gallery .s-label{margin-bottom:1.2rem;}
+#gallery h2{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.1;margin-bottom:3rem;font-weight:300;}
+#gallery h2 em{color:var(--lpurple);font-style:italic;}
+
+.gallery-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2.5rem;
+}
+.gallery-item{
+  position:relative;overflow:hidden;border-radius:16px;aspect-ratio:1;
+  background:linear-gradient(135deg,rgba(233,30,99,0.12),rgba(156,39,176,0.08));
+  border:1px solid rgba(233,30,99,0.2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .3s;opacity:0;animation:fadeUp .6s ease forwards;
+}
+.gallery-item:nth-child(1){animation-delay:0.1s;}
+.gallery-item:nth-child(2){animation-delay:0.2s;}
+.gallery-item:nth-child(3){animation-delay:0.3s;}
+.gallery-item:nth-child(4){animation-delay:0.4s;}
+.gallery-item:nth-child(5){animation-delay:0.5s;}
+.gallery-item:nth-child(6){animation-delay:0.6s;}
+.gallery-item:nth-child(7){animation-delay:0.7s;}
+.gallery-item:nth-child(8){animation-delay:0.8s;}
+.gallery-item:hover{
+  border-color:var(--pink);
+  background:linear-gradient(135deg,rgba(233,30,99,0.2),rgba(156,39,176,0.15));
+  transform:scale(1.05);
+}
+.gallery-emoji{font-size:2.2rem;}
+.gallery-label{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:1rem;background:linear-gradient(180deg,transparent,rgba(21,8,16,0.9));
+  color:var(--white);font-family:'Cormorant Garamond',serif;font-size:1.1rem;
+  text-align:center;opacity:0;transition:opacity .3s;
+}
+.gallery-item:hover .gallery-label{opacity:1;}
+
+/* ─── ABOUT SECTION ─── */
+#about{padding:6rem 0;}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.about-content h2{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,4rem);line-height:1.1;margin-bottom:1.6rem;font-weight:300;}
+.about-content h2 em{color:var(--lpurple);font-style:italic;}
+.about-content p{font-size:1rem;line-height:1.8;color:var(--mist);margin-bottom:1.4rem;}
+.about-visual{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2rem;
+  font-size:2.5rem;filter:drop-shadow(0 0 40px rgba(233,30,99,0.25));
+}
+.about-visual span{animation:float 4s ease-in-out infinite;display:inline-block;}
+.about-visual span:nth-child(1){animation-delay:0s;}
+.about-visual span:nth-child(2){animation-delay:0.5s;font-size:2.2rem;}
+.about-visual span:nth-child(3){animation-delay:1s;}
+
+/* ─── SERVICES SECTION ─── */
+#services{padding:6rem 0;background:linear-gradient(180deg,rgba(156,39,176,0.03),rgba(233,30,99,0.02));}
+#services h2{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,4rem);line-height:1.1;margin-bottom:2rem;font-weight:300;}
+#services h2 em{color:var(--lpurple);font-style:italic;}
+.services-list{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem;
+}
+.service-item{
+  padding:2rem;background:rgba(156,39,176,0.06);border:1px solid rgba(233,30,99,0.1);
+  border-radius:12px;transition:all .3s;opacity:0;animation:fadeUp .6s ease forwards;
+}
+.service-item:nth-child(1){animation-delay:0.1s;}
+.service-item:nth-child(2){animation-delay:0.2s;}
+.service-item:nth-child(3){animation-delay:0.3s;}
+.service-item:nth-child(4){animation-delay:0.4s;}
+.service-item:nth-child(5){animation-delay:0.5s;}
+.service-item:nth-child(6){animation-delay:0.6s;}
+.service-item:hover{
+  background:rgba(233,30,99,0.12);border-color:var(--pink);
+}
+.service-item h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:.8rem;color:var(--lpink);}
+.service-item p{font-size:.95rem;line-height:1.6;color:var(--slate);}
+
+/* ─── CTA SECTION ─── */
+#cta{padding:6rem 0;text-align:center;}
+.cta-content{max-width:700px;margin:0 auto;}
+.cta-content h2{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,4rem);line-height:1.1;margin-bottom:1.6rem;font-weight:300;}
+.cta-content h2 em{color:var(--lpurple);font-style:italic;}
+.cta-content p{font-size:1.1rem;line-height:1.8;color:var(--mist);margin-bottom:2rem;}
+.cta-btns{display:flex;justify-content:center;gap:1.2rem;flex-wrap:wrap;}
+.btn-cta-p{
+  padding:1.2rem 2.8rem;background:linear-gradient(135deg,var(--pink),var(--lpurple));
+  color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  letter-spacing:.18em;text-transform:uppercase;font-weight:700;
+  text-decoration:none;border-radius:8px;transition:all .3s;cursor:none;
+}
+.btn-cta-p:hover{transform:scale(1.05);box-shadow:0 0 30px rgba(233,30,99,0.4);}
+.btn-cta-g{
+  padding:1.2rem 2.8rem;border:2px solid var(--pink);color:var(--lpink);
+  font-family:'JetBrains Mono',monospace;font-size:.75rem;letter-spacing:.18em;
+  text-transform:uppercase;font-weight:700;text-decoration:none;border-radius:8px;
+  transition:all .3s;cursor:none;background:transparent;
+}
+.btn-cta-g:hover{background:rgba(233,30,99,0.12);border-color:var(--lpurple);}
+
+/* ─── FOOTER ─── */
+footer{background:linear-gradient(180deg,transparent,rgba(21,8,16,0.8));border-top:1px solid var(--line);padding:3rem 5vw;margin-top:3rem;}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem;}
+.foot-brand h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:1rem;}
+.foot-brand h3 em{color:var(--pink);font-style:italic;}
+.foot-brand p{font-size:.9rem;line-height:1.6;color:var(--slate);margin-bottom:1.2rem;}
+.social-row{display:flex;gap:1rem;}
+.social-btn{display:inline-block;width:36px;height:36px;border:1px solid rgba(233,30,99,0.3);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--slate);
+  text-decoration:none;transition:all .3s;font-family:'JetBrains Mono',monospace;
+}
+.social-btn:hover{background:rgba(233,30,99,0.15);border-color:var(--pink);color:var(--pink);}
+.foot-col h4{font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-bottom:1.2rem;color:var(--white);}
+.foot-col ul{list-style:none;}
+.foot-col ul li{margin-bottom:.8rem;}
+.foot-col ul li a{color:var(--slate);text-decoration:none;font-size:.9rem;transition:color .3s;}
+.foot-col ul li a:hover{color:var(--pink);}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:1.5rem;font-size:.85rem;color:var(--fog);}
+.tiforge-credit{color:var(--lpink);text-decoration:none;transition:color .3s;}
+.tiforge-credit:hover{color:var(--lpurple);}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .hero-visual{width:100%;display:none;}
+  .hero{padding:0 5vw 4vh;}
+  .about-grid{grid-template-columns:1fr;gap:2rem;}
+  .about-visual{font-size:3rem;}
+  .gallery-grid{grid-template-columns:repeat(2,1fr);}
+  .services-list{grid-template-columns:1fr;}
+  .foot-grid{grid-template-columns:1fr;gap:2rem;}
+  .foot-bottom{flex-direction:column;gap:1rem;text-align:center;}
+  .cta-btns{flex-direction:column;align-items:center;}
+  .btn-cta-p,.btn-cta-g{width:100%;text-align:center;}
+}
+
+</style>
+</head>
+<body>
+
+<!-- Spark Canvas -->
+<canvas id="sparkCanvas"></canvas>
+
+<!-- Cursor -->
+<div class="c-dot" id="dot"></div>
+<div class="c-ring" id="ring"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-s">Roseline</div>
+  <div class="loader-name">Hair Salon</div>
+  <div class="loader-tag">Est. 2025 · Glamour Unleashed</div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar"></div>
+  </div>
+  <div class="loader-pct" id="loaderPct">0%</div>
+</div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo"><em>Roseline's</em> Hair</div>
+  <ul class="nav-links">
+    <li><a href="#styles">Hair Styles</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <a href="#cta" class="nav-book">Book Now</a>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#styles">Hair Styles</a>
+  <a href="#gallery">Gallery</a>
+  <a href="#services">Services</a>
+  <a href="#about">About</a>
+  <button class="m-book" onclick="document.location='#cta'">Book Appointment</button>
+</div>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-visual">
+    <div class="h-ring1"></div>
+    <div class="h-ring2"></div>
+    <div class="h-ring3"></div>
+    <div class="cross cr1"></div>
+    <div class="cross cr2"></div>
+    <div class="cross cr3"></div>
+    <div class="grid-line gl1"></div>
+    <div class="grid-line gl2"></div>
+    <div class="grid-line gl3"></div>
+    <div class="grid-line gl4"></div>
+    <div class="grid-line gl5"></div>
+    <div class="gallery-visual">
+      <span>💇‍♀️</span>
+      <span>✨</span>
+      <span>💖</span>
+      <span>👑</span>
+      <span>💄</span>
+    </div>
+  </div>
+  <div class="hero-letter-bg">R</div>
+  <div class="hero-content">
+    <div class="hero-tag">
+      <div class="hero-tag-line"></div>
+      <span>Glamour Unleashed</span>
+    </div>
+    <h1 class="hero-title">Roseline's <em>Hair</em> <span class="slate">Salon</span></h1>
+    <p class="hero-desc">Elevate your beauty with precision styling, premium treatments, and expert care. Your hair deserves to shine like never before.</p>
+    <div class="hero-action">
+      <a href="#cta" class="btn-play">✓</a>
+      <a href="#cta" class="btn-scroll">Discover More</a>
+    </div>
+  </div>
+</section>
+
+<!-- Hair Styles Section -->
+<section id="styles">
+  <div class="wrap">
+    <div class="s-label">Popular Styles</div>
+    <h2>Trending <em>Looks</em> For You</h2>
+    <div class="styles-grid">
+      <div class="style-card">
+        <span class="style-emoji">💇‍♀️</span>
+        <h3>Box Braids</h3>
+        <p>Classic protective styling that lasts for weeks. Perfect for all hair types.</p>
+        <div class="style-price">From R280</div>
+      </div>
+      <div class="style-card">
+        <span class="style-emoji">💁‍♀️</span>
+        <h3>Blow Out</h3>
+        <p>Sleek and smooth. Our blow-out service gives you salon-perfect hair daily.</p>
+        <div class="style-price">From R180</div>
+      </div>
+      <div class="style-card">
+        <span class="style-emoji">👑</span>
+        <h3>Color & Highlights</h3>
+        <p>Professional color treatments with vibrant, long-lasting results for your glow.</p>
+        <div class="style-price">From R350</div>
+      </div>
+      <div class="style-card">
+        <span class="style-emoji">✨</span>
+        <h3>Weaves & Extensions</h3>
+        <p>Add length and volume with premium quality weaves. Natural-looking results guaranteed.</p>
+        <div class="style-price">From R450</div>
+      </div>
+      <div class="style-card">
+        <span class="style-emoji">💆‍♀️</span>
+        <h3>Hair Treatment</h3>
+        <p>Deep conditioning and repair treatments to restore life to damaged hair.</p>
+        <div class="style-price">From R150</div>
+      </div>
+      <div class="style-card">
+        <span class="style-emoji">🎀</span>
+        <h3>Kids Hair</h3>
+        <p>Safe and fun styling for your little ones. Quick braids and creative looks.</p>
+        <div class="style-price">From R100</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery Section -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="s-label">Visual Gallery</div>
+    <h2>Beautiful <em>Transformations</em></h2>
+    <div class="gallery-grid">
+      <div class="gallery-item">
+        <span class="gallery-emoji">💇‍♀️</span>
+        <div class="gallery-label">Box Braids</div>
+      </div>
+      <div class="gallery-item">
+        <span class="gallery-emoji">💁‍♀️</span>
+        <div class="gallery-label">Sleek Style</div>
+      </div>
+      <div class="gallery-item">
+        <span class="gallery-emoji">👑</span>
+        <div class="gallery-label">Gold Glow</div>
+      </div>
+      <div class="gallery-item">
+        <span class="gallery-emoji">🌈</span>
+        <div class="gallery-label">Colored Locks</div>
+      </div>
+      <div class="gallery-item">
+        <span class="gallery-emoji">✨</span>
+        <div class="gallery-label">Shine Bright</div>
+      </div>
+      <div class="gallery-item">
+        <span class="gallery-emoji">💖</span>
+        <div class="gallery-label">Glam Up</div>
+      </div>
+      <div class="gallery-item">
+        <span class="gallery-emoji">🎀</span>
+        <div class="gallery-label">Kids Cute</div>
+      </div>
+      <div class="gallery-item">
+        <span class="gallery-emoji">🌸</span>
+        <div class="gallery-label">Soft Waves</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section id="about">
+  <div class="wrap">
+    <div class="about-grid">
+      <div class="about-content">
+        <h2>About <em>Roseline's</em></h2>
+        <p>Welcome to Roseline's Hair Salon, where beauty meets expertise. With years of experience in professional hair care, we're dedicated to transforming your look and boosting your confidence.</p>
+        <p>Our team of skilled stylists uses premium products and the latest techniques to ensure every client leaves feeling fabulous. We believe every girl deserves to feel beautiful inside and out.</p>
+        <p>From protective styling to bold transformations, we've got you covered with service, professionalism, and love for what we do.</p>
+      </div>
+      <div class="about-visual">
+        <span>💇‍♀️</span>
+        <span>✨</span>
+        <span>👑</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services Section -->
+<section id="services">
+  <div class="wrap">
+    <div class="s-label">What We Offer</div>
+    <h2>Premium Hair <em>Services</em></h2>
+    <div class="services-list">
+      <div class="service-item">
+        <h3>Professional Braiding</h3>
+        <p>Expert braiding styles from classic to trendy. All types and sizes. Protective styling that protects and beautifies.</p>
+      </div>
+      <div class="service-item">
+        <h3>Hair Coloring</h3>
+        <p>Vibrant, long-lasting color treatments. From natural tones to bold statements. Expert color matching for your skin.</p>
+      </div>
+      <div class="service-item">
+        <h3>Weaves & Extensions</h3>
+        <p>Premium quality weaves and extensions applied with precision. Natural-looking, comfortable wear guaranteed.</p>
+      </div>
+      <div class="service-item">
+        <h3>Deep Conditioning</h3>
+        <p>Restore and repair damaged hair with our signature deep conditioning treatments. Silky smooth results.</p>
+      </div>
+      <div class="service-item">
+        <h3>Blow-Out Styling</h3>
+        <p>Professional blow-out styling that lasts. Sleek, bouncy, or voluminous — your choice. Quick turnaround.</p>
+      </div>
+      <div class="service-item">
+        <h3>Kids Hair Services</h3>
+        <p>Gentle, quick styling for children. Fun, creative looks in a safe, welcoming environment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section id="cta">
+  <div class="cta-content">
+    <div class="s-label" style="justify-content:center;">Ready to glow?</div>
+    <h2>Your best hair<br>starts <em>here.</em></h2>
+    <p>Walk in or book ahead — at Roseline's, beauty and excellence are always waiting for you.</p>
+    <div class="cta-btns">
+      <a href="tel:+27000000000" class="btn-cta-p">Call Roseline →</a>
+      <a href="https://wa.me/27000000000" class="btn-cta-g">WhatsApp Booking</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <h3><em>Roseline's</em> Hair Salon</h3>
+        <p>Premium professional hair salon in Siyabuswa. Precision braiding, color, weaves and styling — excellence delivered with every appointment.</p>
+        <div class="social-row">
+          <a href="#" class="social-btn">FB</a>
+          <a href="#" class="social-btn">IG</a>
+          <a href="#" class="social-btn">WA</a>
+          <a href="#" class="social-btn">TK</a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#styles">Hair Styles</a></li>
+          <li><a href="#services">Braiding</a></li>
+          <li><a href="#services">Color</a></li>
+          <li><a href="#services">Weaves</a></li>
+          <li><a href="#services">Kids' Hair</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Salon</h4>
+        <ul>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#cta">Book Now</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="tel:+27000000000">+27 000 000 0000</a></li>
+          <li>Siyabuswa Mall, MP</li>
+          <li>Mon–Sat: 8AM – 7PM</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Roseline's Hair Salon. All rights reserved.</span>
+      <span>Built by <a href="#" class="tiforge-credit">TIFORGE Studio</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ─── SPARK ENGINE ───
+const sc=document.getElementById('sparkCanvas');
+const cx=sc.getContext('2d');
+let W,H;
+function resize(){W=sc.width=window.innerWidth;H=sc.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+
+class Spark{
+  constructor(){this.reset(true);}
+  reset(init=false){
+    this.x=Math.random()*W;
+    this.y=init?Math.random()*H:H+8;
+    this.vx=(Math.random()-.5)*1.1;
+    this.vy=-(Math.random()*2.2+.6);
+    this.size=Math.random()*2+.3;
+    this.life=1;
+    this.decay=Math.random()*.011+.005;
+    const t=Math.random();
+    if(t<.6){this.r=233;this.g=30;this.b=99;}
+    else if(t<.85){this.r=206;this.g=147;this.b=216;}
+    else{this.r=179;this.g=157;this.b=219;}
+  }
+  update(){this.x+=this.vx;this.y+=this.vy;this.vy*=.985;this.life-=this.decay;if(this.life<=0)this.reset();}
+  draw(){
+    cx.beginPath();cx.arc(this.x,this.y,this.size*this.life,0,Math.PI*2);
+    cx.fillStyle=`rgba(${this.r},${this.g},${this.b},${this.life})`;
+    cx.shadowBlur=8;cx.shadowColor=`rgba(${this.r},${this.g},${this.b},.5)`;
+    cx.fill();cx.shadowBlur=0;
+  }
+}
+class Particle{
+  constructor(){this.reset();}
+  reset(){
+    this.x=Math.random()*W;this.y=Math.random()*H;
+    this.r=Math.random()*.9+.2;
+    this.vx=(Math.random()-.5)*.18;this.vy=(Math.random()-.5)*.18;
+    this.a=Math.random()*.25+.04;
+    this.c=Math.random()>.4?`rgba(233,30,99,${this.a})`:`rgba(179,157,219,${this.a*.8})`;
+  }
+  update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();}
+  draw(){cx.beginPath();cx.arc(this.x,this.y,this.r,0,Math.PI*2);cx.fillStyle=this.c;cx.fill();}
+}
+const sparks=[];for(let i=0;i<90;i++)sparks.push(new Spark());
+const pts=[];for(let i=0;i<70;i++)pts.push(new Particle());
+function connect(){
+  for(let i=0;i<pts.length;i++){
+    for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<100){cx.beginPath();cx.strokeStyle=`rgba(233,30,99,${0.04*(1-d/100)})`;cx.lineWidth=.5;cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.stroke();}
+    }
+  }
+}
+(function loop(){cx.clearRect(0,0,W,H);pts.forEach(p=>{p.update();p.draw();});connect();sparks.forEach(s=>{s.update();s.draw();});requestAnimationFrame(loop);})();
+
+// ─── CURSOR ───
+const dot=document.getElementById('dot'),ring=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function ca(){dot.style.left=mx+'px';dot.style.top=my+'px';rx+=(mx-rx)*.09;ry+=(my-ry)*.09;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ca);})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{dot.style.transform='translate(-50%,-50%) scale(0)';ring.style.width='42px';ring.style.height='42px';});
+  el.addEventListener('mouseleave',()=>{dot.style.transform='translate(-50%,-50%) scale(1)';ring.style.width='28px';ring.style.height='28px';});
+});
+
+// ─── LOADER ───
+let pct=0;const pe=document.getElementById('loaderPct');
+const ti=setInterval(()=>{pct=Math.min(pct+Math.floor(Math.random()*4)+1,100);if(pe)pe.textContent=pct+'%';if(pct>=100)clearInterval(ti);},28);
+
+// ─── MOBILE MENU ───
+const hb=document.getElementById('hamburger'),mm=document.getElementById('mobileMenu');
+hb.addEventListener('click',()=>{hb.classList.toggle('open');mm.classList.toggle('open');document.body.style.overflow=mm.classList.contains('open')?'hidden':'';});
+function closeMenu(){hb.classList.remove('open');mm.classList.remove('open');document.body.style.overflow='';}
+
+// Close mobile menu on link click
+document.querySelectorAll('.mobile-menu a').forEach(link => {
+  link.addEventListener('click', closeMenu);
+});
+</script>
+</body>
+</html>
